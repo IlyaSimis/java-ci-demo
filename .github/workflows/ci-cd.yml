@@ -21,7 +21,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Set up Java and Maven dependency cache
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -63,7 +63,7 @@ jobs:
         with:
           category: /language:java-kotlin
       - name: Scan direct and transitive dependencies with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -73,7 +73,7 @@ jobs:
           exit-code: '1'
           format: table
       - name: Scan repository history for secrets
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
