@@ -1,0 +1,7 @@
+all:
+  hosts:
+    production:
+      ansible_host: REPLACE_WITH_SERVER_ADDRESS
+      ansible_user: REPLACE_WITH_SSH_USER
+      ansible_port: 22
+      ansible_ssh_private_key_file: ~/.ssh/id_ed25519

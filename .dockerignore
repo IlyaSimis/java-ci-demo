@@ -1,0 +1,6 @@
+target
+.git
+.github
+ansible
+README.md
+*.pdf

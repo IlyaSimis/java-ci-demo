@@ -1,0 +1,43 @@
+---
+- name: Deploy Number Summary API
+  hosts: all
+  become: true
+  vars:
+    app_name: number-summary-api
+    image_name: ghcr.io/ilyasimis/java-ci-demo
+    app_port: 8080
+  tasks:
+    - name: Verify Docker Engine is available
+      ansible.builtin.command: docker version --format '{{ '{{' }}.Server.Version{{ '}}' }}'
+      register: docker_version
+      changed_when: false
+
+    - name: Deploy exactly one current application container
+      community.docker.docker_container:
+        name: '{{ app_name }}'
+        image: '{{ image_name }}:{{ image_tag }}'
+        pull: true
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - '{{ app_port }}:8080'
+        env:
+          PORT: '8080'
+        comparisons:
+          image: ignore
+
+    - name: Verify useful API scenario on remote Linux server
+      ansible.builtin.uri:
+        url: 'http://127.0.0.1:{{ app_port }}/api/summary?values=2,4,8,16'
+        return_content: true
+      register: api_response
+      retries: 20
+      delay: 2
+      until: >
+        api_response.status == 200 and
+        api_response.json.count == 4 and
+        api_response.json.average == 7.5
+
+    - name: Show non-secret deployment result
+      ansible.builtin.debug:
+        msg: 'Remote E2E passed: {{ api_response.json }}'
