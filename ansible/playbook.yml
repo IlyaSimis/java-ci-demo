@@ -16,15 +16,13 @@
       community.docker.docker_container:
         name: '{{ app_name }}'
         image: '{{ image_name }}:{{ image_tag }}'
-        pull: true
+        pull: missing
         state: started
         restart_policy: unless-stopped
         published_ports:
           - '{{ app_port }}:8080'
         env:
           PORT: '8080'
-        comparisons:
-          image: ignore
 
     - name: Verify useful API scenario on remote Linux server
       ansible.builtin.uri:
